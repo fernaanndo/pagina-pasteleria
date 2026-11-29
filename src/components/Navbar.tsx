@@ -1,5 +1,6 @@
 import { Link, NavLink } from "react-router";
 import { useCarrito } from "../context/useCarrito"
+import { useAuth } from "../context/useAuth"
 
 const enlaces = [
     { ruta: '/', texto: 'Inicio' },
@@ -11,6 +12,8 @@ const enlaces = [
 
 function Navbar() {
     const { cantidadTotal } = useCarrito();
+    const { usuario, logout } = useAuth();
+
 
     return (
         <header className="site-header">
@@ -31,10 +34,28 @@ function Navbar() {
                         ))}
                     </ul>
 
-                    <Link className="carrito" to="/carrito" aria-label={`Carrito de compras, ${cantidadTotal} productos`}>
-                        <span className="carrito-icon" aria-hidden="true">🛒</span>
-                        <span>Carrito (<span aria-live="polite">{cantidadTotal}</span>)</span>
-                    </Link>
+                    <div className="d-flex align-items-center gap-3">
+                        <Link className="carrito" to="/carrito" aria-label={`Carrito de compras, ${cantidadTotal} productos`}>
+                            <span className="carrito-icon" aria-hidden="true">🛒</span>
+                            <span>Carrito (<span aria-live="polite">{cantidadTotal}</span>)</span>
+                        </Link>
+
+                        {usuario ? (
+                            <>
+                                {usuario.tipoUsuario !== 'Cliente' && (
+                                    <Link className="link" to={usuario.tipoUsuario === 'Administrador' ? '/admin' : '/admin/productos'}>
+                                        Panel
+                                    </Link>
+                                )}
+                                <span>Hola, {usuario.nombre}</span>
+                                <button type="button" className="btn btn-sm btn-outline-secondary" onClick={logout}>
+                                    Cerrar sesión
+                                </button>
+                            </>
+                        ) : (
+                            <Link className="link" to="/login">Iniciar sesión</Link>
+                        )}
+                    </div>
                 </nav>
             </div>
         </header>

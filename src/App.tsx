@@ -19,7 +19,7 @@ import NotFound from "./pages/NotFound"
 import AdminLayout from "./layouts/AdminLayout"
 import CarritoProvider from "./context/CarritoProvider"
 import AuthProvider from "./context/AuthProvider"
-
+import RutaProtegida from "./components/RutaProtegida"
 
 function App() {
   return (
@@ -39,14 +39,22 @@ function App() {
             <Route path="blogs/:id" element={<DetalleBlog />} />
           </Route>
 
-          <Route path="admin" element={<AdminLayout />}>
-            <Route index element={<Dashboard />} />
-            <Route path="productos" element={<AdminProductos />} />
-            <Route path="productos/nuevo" element={<ProductoForm />} />
-            <Route path="productos/:codigo/editar" element={<ProductoForm />} />
-            <Route path="usuarios" element={<AdminUsuarios />} />
-            <Route path="usuarios/nuevo" element={<UsuarioForm />} />
-            <Route path="usuarios/:run/editar" element={<UsuarioForm />} />
+          {/* Panel: solo Administrador y Vendedor */}
+          <Route element={<RutaProtegida roles={['Administrador', 'Vendedor']} />}>
+            <Route path="admin" element={<AdminLayout />}>
+              {/* El Vendedor solo ve la lista de productos */}
+              <Route path="productos" element={<AdminProductos />} />
+
+              {/* Todo lo demás es solo del Administrador */}
+              <Route element={<RutaProtegida roles={['Administrador']} />}>
+                <Route index element={<Dashboard />} />
+                <Route path="productos/nuevo" element={<ProductoForm />} />
+                <Route path="productos/:codigo/editar" element={<ProductoForm />} />
+                <Route path="usuarios" element={<AdminUsuarios />} />
+                <Route path="usuarios/nuevo" element={<UsuarioForm />} />
+                <Route path="usuarios/:run/editar" element={<UsuarioForm />} />
+              </Route>
+            </Route>
           </Route>
 
           <Route path="*" element={<NotFound />} />
