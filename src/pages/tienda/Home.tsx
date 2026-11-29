@@ -1,11 +1,19 @@
 import { Link } from 'react-router'
 import ListaProductos from '../../components/ListaProductos'
-import { obtenerProductos } from '../../services/storage'
+import { useEffect, useState } from 'react'
+import { listarProductos } from '../../services/productosService'
+import type { Producto } from '../../types/producto'
 import { useCarrito } from '../../context/useCarrito'
 
 function Home() {
   const { agregar } = useCarrito()
-  const recomendados = obtenerProductos().slice(0, 4)
+  const [recomendados, setRecomendados] = useState<Producto[]>([])
+
+  useEffect(() => {
+    listarProductos()
+      .then((lista) => setRecomendados(lista.slice(0, 4)))
+      .catch(() => setRecomendados([]))  // si falla, el inicio se muestra sin recomendados
+  }, [])
 
   return (
     <div className="py-4">

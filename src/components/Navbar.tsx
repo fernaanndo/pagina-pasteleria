@@ -47,8 +47,8 @@ function Navbar() {
                                         Panel
                                     </Link>
                                 )}
-                                <span>Hola, {usuario.nombre}</span>
-                                <button type="button" className="btn btn-sm btn-outline-secondary" onClick={logout}>
+                                <span className="text-nowrap">Hola, {usuario.nombre}</span>
+                                <button type="button" className="btn btn-sm btn-outline-secondary text-nowrap" onClick={logout}>
                                     Cerrar sesión
                                 </button>
                             </>

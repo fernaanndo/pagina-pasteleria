@@ -1,6 +1,8 @@
 import { Link } from "react-router"
 import { useCarrito } from "../../context/useCarrito"
-import { obtenerProductos } from "../../services/storage"
+import { useEffect, useState } from "react"
+import { listarProductos } from "../../services/productosService"
+import type { Producto } from "../../types/producto"
 import { armarLineas, calcularTotal } from "../../utils/carrito"
 import ItemCarrito from "../../components/ItemCarrito"
 import ResumenCarrito from "../../components/ResumenCarrito"
@@ -8,9 +10,19 @@ import ResumenCarrito from "../../components/ResumenCarrito"
 function Carrito() {
   const { items, cambiarCantidad, quitar, vaciar } = useCarrito()
 
-  const lineas = armarLineas(items, obtenerProductos())
+  const [productos, setProductos] = useState<Producto[]>([])
+  const [cargando, setCargando] = useState(true)
+
+  useEffect(() => {
+    listarProductos()
+      .then(setProductos)
+      .catch(() => setProductos([]))
+      .finally(() => setCargando(false))
+  }, [])
+
+  const lineas = armarLineas(items, productos)
   const total = calcularTotal(lineas)
-  const vacio = lineas.length === 0
+  const vacio = !cargando && lineas.length === 0
 
   return (
     <div className="cart-page">
