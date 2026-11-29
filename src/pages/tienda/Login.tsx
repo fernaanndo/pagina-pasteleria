@@ -2,15 +2,16 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 import CampoFormulario from '../../components/CampoFormulario'
-import { obtenerUsuarios, guardarSesion } from '../../services/storage'
+import { useAuth } from '../../context/useAuth';
 
 function Login() {
   const navigate = useNavigate()
+  const { login } = useAuth();
   const [correo, setCorreo] = useState('')
   const [password, setPassword] = useState('')
   const [mensajeError, setMensajeError] = useState('')
 
-  const manejarEnvio = (e: FormEvent) => {
+  const manejarEnvio = async (e: FormEvent) => {
     e.preventDefault()
     const correoLimpio = correo.trim().toLowerCase()
 
@@ -24,29 +25,16 @@ function Login() {
       return
     }
 
-    const usuarioEncontrado = obtenerUsuarios().find(
-      (u) => u.correo.trim().toLowerCase() === correoLimpio && u.password === password
-    )
-
-    if (!usuarioEncontrado) {
-      setMensajeError('Correo o contraseña incorrectos.')
-      setPassword('')
-      return
-    }
-
     try {
-      guardarSesion(usuarioEncontrado)
-    } catch {
-      setMensajeError('No se pudo iniciar la sesión en este navegador.')
-      return
-    }
+      const usuario = await login(correoLimpio, password)
 
-    if (usuarioEncontrado.tipoUsuario === 'Administrador') {
-      navigate('/admin')
-    } else if (usuarioEncontrado.tipoUsuario === 'Vendedor') {
-      navigate('/productos')
-    } else {
-      navigate('/')
+      if (usuario.tipoUsuario === 'Administrador') navigate('/admin')
+      else if (usuario.tipoUsuario === 'Vendedor') navigate('/admin/productos')
+      else navigate('/')
+    } catch (e) {
+      // Muestra el mensaje que envía el backend: "Correo o contraseña incorrectos"
+      setMensajeError(e instanceof Error ? e.message : 'No se pudo iniciar sesión')
+      setPassword('')
     }
   }
 
