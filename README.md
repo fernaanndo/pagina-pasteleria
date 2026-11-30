@@ -4,7 +4,7 @@ Tienda online de pastelería con panel de administración, desarrollada para la 
 
 En la Evaluación Parcial 1 el proyecto se construyó con HTML, CSS y JavaScript. En la Evaluación Parcial 2 se migró a **React + TypeScript**, con componentes reutilizables, navegación con React Router, diseño responsivo con Bootstrap y pruebas unitarias. En la Evaluación Parcial 3 se integró con un **backend en Spring Boot** mediante una API REST, con autenticación por token JWT, roles y compra con boleta.
 
-Este repositorio contiene el frontend. El backend está en un repositorio aparte: _(enlace pendiente)_.
+Este repositorio contiene el frontend. El backend está en un repositorio aparte: [pasteleria-backend](https://github.com/fernaanndo/pasteleria-backend).
 
 > La versión HTML de la Evaluación 1 está disponible en el tag [`ea1-final`](https://github.com/fernaanndo/pagina-pasteleria/tree/ea1-final).
 
