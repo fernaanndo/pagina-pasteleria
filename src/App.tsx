@@ -20,7 +20,8 @@ import AdminLayout from "./layouts/AdminLayout"
 import CarritoProvider from "./context/CarritoProvider"
 import AuthProvider from "./context/AuthProvider"
 import RutaProtegida from "./components/RutaProtegida"
-
+import CompraExitosa from "./pages/tienda/CompraExitosa"
+import { AdminOrdenes, DetalleOrden } from "./pages/admin/AdminOrdenes"
 function App() {
   return (
     <AuthProvider>
@@ -31,6 +32,7 @@ function App() {
             <Route path="productos" element={<Productos />} />
             <Route path="productos/:codigo" element={<DetalleProducto />} />
             <Route path="carrito" element={<Carrito />} />
+            <Route path="compra-exitosa" element={<CompraExitosa />} />
             <Route path="login" element={<Login />} />
             <Route path="registro" element={<Registro />} />
             <Route path="nosotros" element={<Nosotros />} />
@@ -44,6 +46,8 @@ function App() {
             <Route path="admin" element={<AdminLayout />}>
               {/* El Vendedor solo ve la lista de productos */}
               <Route path="productos" element={<AdminProductos />} />
+              <Route path="ordenes" element={<AdminOrdenes />} />
+              <Route path="ordenes/:id" element={<DetalleOrden />} />
 
               {/* Todo lo demás es solo del Administrador */}
               <Route element={<RutaProtegida roles={['Administrador']} />}>

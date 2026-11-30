@@ -4,7 +4,7 @@ import ResumenCarrito from './ResumenCarrito'
 
 describe('ResumenCarrito', () => {
   test('muestra el total con formato chileno', () => {
-    render(<ResumenCarrito total={45000} />)
+    render(<ResumenCarrito total={45000} onComprar= {() => {}} deshabilitado={false} />)
     expect(screen.getByText('$45.000')).toBeInTheDocument()
   })
 })

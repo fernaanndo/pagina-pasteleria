@@ -22,6 +22,7 @@ function AdminLayout() {
                     <nav className="nav flex-row flex-wrap justify-content-center flex-md-column">
                         {esAdmin && <NavLink className="nav-link" to="/admin" end>Inicio</NavLink>}
                         <NavLink className="nav-link" to="/admin/productos">Productos</NavLink>
+                        <NavLink className="nav-link" to="/admin/ordenes">Órdenes</NavLink>
                         {esAdmin && <NavLink className="nav-link" to="/admin/usuarios">Usuarios</NavLink>}
                         <Link className="nav-link" to="/">Ver tienda</Link>
                         <button type="button" className="nav-link btn btn-link text-start" onClick={logout}>
