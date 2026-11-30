@@ -25,7 +25,8 @@ describe('DetalleProducto', () => {
     const user = userEvent.setup()
     renderizarEn(`/productos/${productos[0].codigo}`)
 
-    const cantidad = screen.getByLabelText('Cantidad')
+    // findBy espera a que el producto termine de cargar
+    const cantidad = await screen.findByLabelText('Cantidad')
     await user.clear(cantidad)
     await user.type(cantidad, '3')
     await user.click(screen.getByRole('button', { name: 'Añadir al carrito' }))
@@ -40,7 +41,7 @@ describe('DetalleProducto', () => {
     const user = userEvent.setup()
     renderizarEn(`/productos/${productos[0].codigo}`)
 
-    const cantidad = screen.getByLabelText('Cantidad')
+    const cantidad = await screen.findByLabelText('Cantidad')
     await user.clear(cantidad)
     await user.type(cantidad, '0')
     await user.click(screen.getByRole('button', { name: 'Añadir al carrito' }))
@@ -48,8 +49,8 @@ describe('DetalleProducto', () => {
     expect(screen.getByText('Ingresa una cantidad entera entre 1 y 99.')).toBeInTheDocument()
   })
 
-  test('avisa cuando el producto no existe', () => {
+  test('avisa cuando el producto no existe', async () => {
     renderizarEn('/productos/NOEXISTE')
-    expect(screen.getByText('No encontramos ese producto.')).toBeInTheDocument()
+    expect(await screen.findByText('No encontramos ese producto.')).toBeInTheDocument()
   })
 })

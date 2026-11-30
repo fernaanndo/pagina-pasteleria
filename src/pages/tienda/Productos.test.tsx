@@ -13,14 +13,15 @@ function renderizar() {
 describe('Productos', () => {
   beforeEach(() => localStorage.clear())
 
-  test('muestra todos los productos del catálogo', () => {
+  test('muestra todos los productos del catálogo', async () => {
     renderizar()
-    expect(screen.getAllByRole('button', { name: 'Agregar al carrito' })).toHaveLength(productos.length)
+    expect(await screen.findAllByRole('button', { name: 'Agregar al carrito' })).toHaveLength(productos.length)
   })
 
-  test('no muestra un producto que el administrador eliminó', () => {
+  test('no muestra un producto que el administrador eliminó', async () => {
     eliminarProducto(productos[0].codigo)
     renderizar()
+    expect(await screen.findAllByRole('button', { name: 'Agregar al carrito' })).toHaveLength(productos.length - 1)
     expect(screen.queryByText(productos[0].nombre)).not.toBeInTheDocument()
   })
 })
