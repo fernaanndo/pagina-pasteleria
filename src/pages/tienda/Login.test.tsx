@@ -39,7 +39,7 @@ describe('Login', () => {
     renderizar()
 
     await user.type(screen.getByLabelText('Correo'), admin.correo)
-    await user.type(screen.getByLabelText('Contraseña'), admin.password)
+    await user.type(screen.getByLabelText('Contraseña'), admin.password!)
     await user.click(screen.getByRole('button', { name: 'Iniciar sesión' }))
 
     expect(screen.getByText('Panel admin')).toBeInTheDocument()
