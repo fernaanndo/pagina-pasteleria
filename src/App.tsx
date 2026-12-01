@@ -18,38 +18,53 @@ import UsuarioForm from "./pages/admin/UsuarioForm"
 import NotFound from "./pages/NotFound"
 import AdminLayout from "./layouts/AdminLayout"
 import CarritoProvider from "./context/CarritoProvider"
-
-
+import AuthProvider from "./context/AuthProvider"
+import RutaProtegida from "./components/RutaProtegida"
+import CompraExitosa from "./pages/tienda/CompraExitosa"
+import { AdminOrdenes, DetalleOrden } from "./pages/admin/AdminOrdenes"
 function App() {
   return (
-    <CarritoProvider>
-      <Routes>
-        <Route element={<TiendaLayout />}>
-          <Route index element={<Home />} />
-          <Route path="productos" element={<Productos />} />
-          <Route path="productos/:codigo" element={<DetalleProducto />} />
-          <Route path="carrito" element={<Carrito />} />
-          <Route path="login" element={<Login />} />
-          <Route path="registro" element={<Registro />} />
-          <Route path="nosotros" element={<Nosotros />} />
-          <Route path="contacto" element={<Contacto />} />
-          <Route path="blogs" element={<Blogs />} />
-          <Route path="blogs/:id" element={<DetalleBlog />} />
-        </Route>
+    <AuthProvider>
+      <CarritoProvider>
+        <Routes>
+          <Route element={<TiendaLayout />}>
+            <Route index element={<Home />} />
+            <Route path="productos" element={<Productos />} />
+            <Route path="productos/:codigo" element={<DetalleProducto />} />
+            <Route path="carrito" element={<Carrito />} />
+            <Route path="compra-exitosa" element={<CompraExitosa />} />
+            <Route path="login" element={<Login />} />
+            <Route path="registro" element={<Registro />} />
+            <Route path="nosotros" element={<Nosotros />} />
+            <Route path="contacto" element={<Contacto />} />
+            <Route path="blogs" element={<Blogs />} />
+            <Route path="blogs/:id" element={<DetalleBlog />} />
+          </Route>
 
-        <Route path="admin" element={<AdminLayout />}>
-          <Route index element={<Dashboard />} />
-          <Route path="productos" element={<AdminProductos />} />
-          <Route path="productos/nuevo" element={<ProductoForm />} />
-          <Route path="productos/:codigo/editar" element={<ProductoForm />} />
-          <Route path="usuarios" element={<AdminUsuarios />} />
-          <Route path="usuarios/nuevo" element={<UsuarioForm />} />
-          <Route path="usuarios/:run/editar" element={<UsuarioForm />} />
-        </Route>
+          {/* Panel: solo Administrador y Vendedor */}
+          <Route element={<RutaProtegida roles={['Administrador', 'Vendedor']} />}>
+            <Route path="admin" element={<AdminLayout />}>
+              {/* El Vendedor solo ve la lista de productos */}
+              <Route path="productos" element={<AdminProductos />} />
+              <Route path="ordenes" element={<AdminOrdenes />} />
+              <Route path="ordenes/:id" element={<DetalleOrden />} />
 
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </CarritoProvider>
+              {/* Todo lo demás es solo del Administrador */}
+              <Route element={<RutaProtegida roles={['Administrador']} />}>
+                <Route index element={<Dashboard />} />
+                <Route path="productos/nuevo" element={<ProductoForm />} />
+                <Route path="productos/:codigo/editar" element={<ProductoForm />} />
+                <Route path="usuarios" element={<AdminUsuarios />} />
+                <Route path="usuarios/nuevo" element={<UsuarioForm />} />
+                <Route path="usuarios/:run/editar" element={<UsuarioForm />} />
+              </Route>
+            </Route>
+          </Route>
+
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </CarritoProvider>
+    </AuthProvider>
   )
 }
 export default App

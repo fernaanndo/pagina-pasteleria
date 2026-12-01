@@ -22,7 +22,10 @@ export interface ValoresUsuario {
 
 export type ErroresUsuario = Record<keyof ValoresUsuario, string | null>;
 
-export function validarUsuario(valores: ValoresUsuario): ErroresUsuario {
+export function validarUsuario(
+  valores: ValoresUsuario,
+  passwordOpcional = false,
+): ErroresUsuario {
   const run = valores.run.trim();
   const nombre = valores.nombre.trim();
   const apellidos = valores.apellidos.trim();
@@ -42,9 +45,11 @@ export function validarUsuario(valores: ValoresUsuario): ErroresUsuario {
       largoMaximo(correo, 100) ||
       dominioPermitido(correo),
     password:
-      esRequerido(valores.password) ||
-      largoMinimo(valores.password, 4) ||
-      largoMaximo(valores.password, 10),
+      passwordOpcional && valores.password === ""
+        ? null
+        : esRequerido(valores.password) ||
+          largoMinimo(valores.password, 4) ||
+          largoMaximo(valores.password, 10),
     fechaNacimiento: null,
     tipoUsuario: esRequerido(valores.tipoUsuario),
     region: esRequerido(valores.region),

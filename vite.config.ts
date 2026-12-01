@@ -18,6 +18,8 @@ export default defineConfig({
         "src/setupTests.ts",
       ],
     },
-    setupFiles: "src/setupTests.ts"
+    setupFiles: "src/setupTests.ts",
+    // Los tests usan los datos simulados (localStorage), nunca el backend real.
+    env: { VITE_USE_MOCK: "true" },
   },
 });

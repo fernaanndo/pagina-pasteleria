@@ -1,27 +1,38 @@
 
 import { Link, Navigate, useNavigate, useParams } from "react-router"
 import { aProducto, aValores, validarProducto, type ValoresProducto } from "../../utils/formularioProducto"
-import { actualizarProducto, agregarProducto, buscarProductoPorCodigo } from "../../services/storage"
-import { useState } from "react";
 import CampoFormulario from "../../components/CampoFormulario";
 import { categorias } from "../../data/productos";
+import { useEffect, useState } from "react";
+import { actualizarProducto, crearProducto, obtenerProducto } from "../../services/productosService"
+import { ApiError } from "../../services/api"
 
 type Campo = keyof ValoresProducto;
 
 function ProductoForm() {
   const { codigo } = useParams();
   const navigate = useNavigate();
-  const productoEditar = codigo ? buscarProductoPorCodigo(codigo) : undefined;
-  const esEdicion = productoEditar !== undefined
+  const esEdicion = codigo !== undefined
 
-  const [valores, setValores] = useState(() => aValores(productoEditar))
+  const [valores, setValores] = useState(() => aValores())
   const [tocados, setTocados] = useState<Partial<Record<Campo, boolean>>>({})
   const [enviado, setEnviado] = useState(false)
   const [errorDuplicado, setErrorDuplicado] = useState<string | null>(null)
+  const [cargando, setCargando] = useState(esEdicion)
+  const [noExiste, setNoExiste] = useState(false)
+  const [errorGuardar, setErrorGuardar] = useState<string | null>(null)
 
-  if (codigo && !productoEditar) {
-    return <Navigate to="/admin/productos" replace />
-  }
+  // Al editar, se pide el producto y se llena el formulario cuando llega.
+  useEffect(() => {
+    if (!codigo) return
+    obtenerProducto(codigo)
+      .then((producto) => setValores(aValores(producto)))
+      .catch(() => setNoExiste(true))
+      .finally(() => setCargando(false))
+  }, [codigo])
+
+  if (noExiste) return <Navigate to="/admin/productos" replace />
+  if (cargando) return <p>Cargando producto...</p>
 
   const errores = validarProducto(valores)
 
@@ -35,20 +46,21 @@ function ProductoForm() {
     if (campo === 'codigo') setErrorDuplicado(null)
   }
 
-  function guardar() {
+  async function guardar() {
     setEnviado(true);
     if (Object.values(errores).some(Boolean)) return
 
     const producto = aProducto(valores)
 
-    if (esEdicion) {
-      actualizarProducto(producto)
-    } else if (!agregarProducto(producto)) {
-      setErrorDuplicado(`Ya existe un producto con el código ${producto.codigo}`)
-      return
+    try {
+      if (esEdicion) await actualizarProducto(producto)
+      else await crearProducto(producto)
+      navigate('/admin/productos')
+    } catch (e) {
+      // 409 = código repetido: se muestra bajo el campo. Lo demás, arriba de los botones.
+      if (e instanceof ApiError && e.status === 409) setErrorDuplicado(e.message)
+      else setErrorGuardar(e instanceof Error ? e.message : 'No se pudo guardar el producto')
     }
-
-    navigate('/admin/productos')
   }
 
   const errorDescripcion = errorDe('descripcion');
@@ -119,6 +131,7 @@ function ProductoForm() {
               placeholder="Ej: /img/products/web-TC001.jpg (opcional)" />
           </div>
 
+          {errorGuardar && <div className="col-12"><div className="alert alert-danger" role="alert">{errorGuardar}</div></div>}
           <div className="col-12 d-flex gap-2">
             <button type="submit" className="btn btn-primary">
               {esEdicion ? 'Guardar cambios' : 'Guardar producto'}
