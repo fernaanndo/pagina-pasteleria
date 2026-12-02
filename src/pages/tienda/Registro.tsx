@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import CampoFormulario from '../../components/CampoFormulario'
 import SelectorRegionComuna from '../../components/SelectorRegionComuna'
-import { agregarUsuario } from '../../services/storage'
+import { registrarUsuario } from '../../services/authService'
 import {
   esRequerido,
   largoMinimo,
@@ -93,40 +93,40 @@ function Registro() {
     setMensajeError('')
   }
 
-  const manejarEnvio = (e: FormEvent) => {
-    e.preventDefault()
-    const nuevos: Errores = {}
-    for (const campo of camposObligatorios) {
-      nuevos[campo] = validarCampo(campo, form[campo], form)
-    }
-    setErrores(nuevos)
-    if (Object.values(nuevos).some(Boolean)) {
-      setMensajeOk('')
-      return
-    }
+  const manejarEnvio = async (e: FormEvent) => {
+  e.preventDefault()
+  const nuevos: Errores = {}
+  for (const campo of camposObligatorios) {
+    nuevos[campo] = validarCampo(campo, form[campo], form)
+  }
+  setErrores(nuevos)
+  if (Object.values(nuevos).some(Boolean)) {
+    setMensajeOk('')
+    return
+  }
 
-    const creado = agregarUsuario({
+  try {
+    await registrarUsuario({
       run: form.run.trim().toUpperCase(),
       nombre: form.nombre.trim(),
       apellidos: form.apellidos.trim(),
       correo: form.correo.trim(),
       fechaNacimiento: form.fechaNacimiento,
-      tipoUsuario: 'Cliente',
       region: form.region,
       comuna: form.comuna,
       direccion: form.direccion.trim(),
       password: form.password,
     })
 
-    if (!creado) {
-      setMensajeError('Ya existe un usuario con ese RUN o correo.')
-      return
-    }
-
+    // Si llegó hasta aquí, el registro funciono
     setMensajeOk('Registro realizado correctamente.')
     setForm(inicial)
     setErrores({})
+  } catch (e) {
+    // RUN o correo repetido, o cualquier otro error del backend
+    setMensajeError(e instanceof Error ? e.message : 'No se pudo completar el registro')
   }
+}
 
   return (
     <div className="py-4">

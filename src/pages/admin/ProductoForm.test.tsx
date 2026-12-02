@@ -45,14 +45,30 @@ describe('ProductoForm', () => {
     await user.selectOptions(screen.getByLabelText('Categoría *'), 'Tortas Cuadradas')
     await user.click(screen.getByRole('button', { name: 'Guardar producto' }))
 
+    // findBy espera a que termine de guardar y navegue al listado
+    expect(await screen.findByRole('heading', { name: 'Listado' })).toBeInTheDocument()
     expect(buscarProductoPorCodigo('TC999')?.nombre).toBe('Torta de prueba')
-    expect(screen.getByRole('heading', { name: 'Listado' })).toBeInTheDocument()
   })
 
-  test('en modo edición carga el producto y bloquea el código', () => {
+  test('un código repetido muestra el error y no sale del formulario', async () => {
+    const user = userEvent.setup()
+    renderizarEn('/admin/productos/nuevo')
+
+    await user.type(screen.getByLabelText('Código *'), productos[0].codigo)
+    await user.type(screen.getByLabelText('Nombre *'), 'Repetido')
+    await user.type(screen.getByLabelText('Precio *'), '1000')
+    await user.type(screen.getByLabelText('Stock *'), '1')
+    await user.selectOptions(screen.getByLabelText('Categoría *'), 'Tortas Cuadradas')
+    await user.click(screen.getByRole('button', { name: 'Guardar producto' }))
+
+    expect(await screen.findByText('Ya existe un producto con ese codigo')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Nuevo producto' })).toBeInTheDocument()
+  })
+
+  test('en modo edición carga el producto y bloquea el código', async () => {
     renderizarEn(`/admin/productos/${productos[0].codigo}/editar`)
 
-    expect(screen.getByRole('heading', { name: 'Editar producto' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Editar producto' })).toBeInTheDocument()
     expect(screen.getByLabelText('Nombre *')).toHaveValue(productos[0].nombre)
     expect(screen.getByLabelText('Código *')).toHaveAttribute('readonly')
   })

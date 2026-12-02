@@ -11,7 +11,6 @@ function ConsumidorDePrueba() {
     <>
       <p>Unidades: {cantidadTotal}</p>
       <button onClick={() => agregar(productos[0].codigo)}>Agregar</button>
-      <button onClick={() => agregar('NO-EXISTE')}>Agregar inexistente</button>
       <button onClick={vaciar}>Vaciar</button>
     </>
   )
@@ -36,7 +35,6 @@ describe('CarritoProvider', () => {
 
     await user.click(screen.getByRole('button', { name: 'Agregar' }))
     await user.click(screen.getByRole('button', { name: 'Agregar' }))
-    await user.click(screen.getByRole('button', { name: 'Agregar inexistente' }))
 
     expect(screen.getByText('Unidades: 2')).toBeInTheDocument()
     expect(JSON.parse(localStorage.getItem('pasteleria-carrito') ?? '[]')).toEqual([

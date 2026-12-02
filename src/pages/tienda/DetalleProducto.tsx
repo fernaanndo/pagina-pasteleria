@@ -1,10 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
 import ListaProductos from '../../components/ListaProductos'
-import { obtenerProductos } from '../../services/storage'
 import { useCarrito } from '../../context/useCarrito'
 import type { Producto } from '../../types/producto'
+import { listarProductos } from '../../services/productosService'
 
 function FormularioCantidad({ producto }: { producto: Producto }) {
   const { agregar } = useCarrito()
@@ -64,8 +64,19 @@ function FormularioCantidad({ producto }: { producto: Producto }) {
 function DetalleProducto() {
   const { codigo } = useParams()
   const { agregar } = useCarrito()
-  const productos = obtenerProductos()
+  const [productos, setProductos] = useState<Producto[]>([])
+  const [cargando, setCargando] = useState(true)
+
+  useEffect(() => {
+    listarProductos()
+      .then(setProductos)
+      .catch(() => setProductos([]))
+      .finally(() => setCargando(false))
+  }, [])
+
   const producto = productos.find((p) => p.codigo === codigo)
+
+  if (cargando) return <p className="py-4">Cargando producto...</p>
 
   if (!producto) {
     return (

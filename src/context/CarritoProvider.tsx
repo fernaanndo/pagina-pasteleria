@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { buscarProductoPorCodigo, guardarCarrito, obtenerCarrito } from "../services/storage";
+import { guardarCarrito, obtenerCarrito } from "../services/storage";
 import { agregarItem, cambiarCantidadItem, contarItems, quitarItem } from "../utils/carrito";
 import { CarritoContext } from "./CarritoContext";
 
@@ -17,7 +17,7 @@ function CarritoProvider({ children }: CarritoProviderProps) {
     }, [items])
 
     function agregar(codigo: string, cantidad = 1) {
-        if (!buscarProductoPorCodigo(codigo)) return false;
+        
 
         const nuevos = agregarItem(items, codigo, cantidad);
         if (!nuevos) return false;

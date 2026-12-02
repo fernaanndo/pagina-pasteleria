@@ -10,5 +10,5 @@ export interface Usuario {
   region: string
   comuna: string
   direccion: string
-  password: string
+  password?: string
 }
